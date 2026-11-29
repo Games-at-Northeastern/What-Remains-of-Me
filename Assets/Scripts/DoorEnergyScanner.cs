@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
 
 /// <summary>
 /// Checks the player's energy and virus to open a door.
@@ -18,7 +19,7 @@ public class DoorEnergyScanner : MonoBehaviour
     [SerializeField] private float openingTime = 1f;
 
     [Header("Beam Colors")]
-    [SerializeField] private SpriteRenderer beam;
+    [SerializeField] private Light2D beam;
     [SerializeField] private Color idleColor = Color.blue;
     [SerializeField] private Color successColor = Color.green;
     [SerializeField] private Color failureColor = Color.red;
