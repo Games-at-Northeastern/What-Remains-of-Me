@@ -13,11 +13,12 @@ public class VoxOutlet : AControllable
     [SerializeField] private Sprite openDoorSprite2;
     [SerializeField] private Collider2D doorCollider2;
     [SerializeField] private Animator doorAnimator2;
-    [SerializeField] private VirusTurret turret1;
-    [SerializeField] private VirusTurret turret2;
+    [SerializeField] private MovingDeathLaser turret1;
+    [SerializeField] private MovingDeathLaser turret2;
     [SerializeField] private ControllableDoor firstDoor;
     [SerializeField] private ElevatorController leftExit;
     [SerializeField] public bool firstStep = false;
+    [SerializeField] private float virusMultiplier = 1f;
 
     [Header("Death Sequence")]
     [SerializeField] private ParticleSystem explosionParticles;
@@ -32,9 +33,19 @@ public class VoxOutlet : AControllable
     [SerializeField] private List<GameObject> voxDefeatedDisable;
 
     [SerializeField] private GameObject cutsceneTrigger;
+    private bool defeated;
+    private bool virusTracked;
+    private float lastVirus;
     private void Update()
     {
         // slider.value = GetVirus() / 100f;
+        if (virusTracked && virus > lastVirus)
+        {
+            virus = Mathf.Min(virus + (virus - lastVirus) * (virusMultiplier - 1f), maxCharge - cleanEnergy);
+        }
+        lastVirus = virus;
+        virusTracked = true;
+
         //Once over half virus, end the fight
         if (GetVirus() >= 50f && firstStep)
         {
@@ -44,6 +55,12 @@ public class VoxOutlet : AControllable
 
     public void BeatenBoss()
     {
+        if (defeated)
+        {
+            return;
+        }
+        defeated = true;
+
         //Start the ending cutscene
         if (cutsceneTrigger)
         {
@@ -56,8 +73,14 @@ public class VoxOutlet : AControllable
         doorCollider2.enabled = false;
 
         //Turn off the turrets
-        turret1.enabled = false;
-        turret2.enabled = false;
+        if (turret1 != null)
+        {
+            turret1.ToggleLaser();
+        }
+        if (turret2 != null)
+        {
+            turret2.ToggleLaser();
+        }
 
         //Power up the left door to let Altas exit
         firstDoor.CreateEnergy(firstDoor.GetMaxCharge(), 0);
@@ -72,7 +95,7 @@ public class VoxOutlet : AControllable
         }
         
         //Starting playing his last set of dialogue
-        endingDialogue.StartDialogue();
+        StartCoroutine(PlayEndingDialogue());
 
         //Start the sequence for disabling his screen
         StartCoroutine(VoxDisableScreen());
@@ -129,6 +152,27 @@ public class VoxOutlet : AControllable
             debris.Play();
             Destroy(debris.gameObject, main.duration + main.startLifetime.constantMax + 0.5f);
         }
+    }
+
+    private IEnumerator PlayEndingDialogue()
+    {
+        var dialogueManager = InkDialogueManager.GetInstance();
+        while (dialogueManager.dialogueIsPlaying || dialogueManager.dialogueEnded)
+        {
+            yield return null;
+        }
+
+        endingDialogue.StartDialogue();
+        while (!dialogueManager.dialogueIsPlaying)
+        {
+            yield return null;
+        }
+        while (dialogueManager.dialogueIsPlaying)
+        {
+            yield return null;
+        }
+
+        endingDialogue.enabled = false;
     }
 
     private IEnumerator VoxDisableScreen() {
