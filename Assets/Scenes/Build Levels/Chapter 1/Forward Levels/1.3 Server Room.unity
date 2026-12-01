@@ -119432,6 +119432,11 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!82 &1362918879 stripped
+AudioSource:
+  m_CorrespondingSourceObject: {fileID: 4479321974598960479, guid: 8409dd29be210724d9c792a4bac1699a, type: 3}
+  m_PrefabInstance: {fileID: 2117161329}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1363467883
 GameObject:
   m_ObjectHideFlags: 0
@@ -302169,6 +302174,18 @@ PrefabInstance:
       propertyPath: door
       value: 
       objectReference: {fileID: 1992308102}
+    - target: {fileID: 1045061490920710040, guid: 8409dd29be210724d9c792a4bac1699a, type: 3}
+      propertyPath: feedbackSource
+      value: 
+      objectReference: {fileID: 1362918879}
+    - target: {fileID: 2354054701312053913, guid: 8409dd29be210724d9c792a4bac1699a, type: 3}
+      propertyPath: m_Name
+      value: Scannersup left
+      objectReference: {fileID: 0}
+    - target: {fileID: 4711167251312371865, guid: 8409dd29be210724d9c792a4bac1699a, type: 3}
+      propertyPath: m_Name
+      value: ScannerCam left
+      objectReference: {fileID: 0}
     - target: {fileID: 4837776925591491080, guid: 8409dd29be210724d9c792a4bac1699a, type: 3}
       propertyPath: m_Name
       value: Scanner
@@ -302212,6 +302229,10 @@ PrefabInstance:
     - target: {fileID: 5718279869253653662, guid: 8409dd29be210724d9c792a4bac1699a, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7537251197944325914, guid: 8409dd29be210724d9c792a4bac1699a, type: 3}
+      propertyPath: m_Volume
+      value: 0.005
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
