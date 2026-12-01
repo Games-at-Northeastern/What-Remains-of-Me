@@ -3173,6 +3173,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: HorizontalPlatform 2
       objectReference: {fileID: 0}
+    - target: {fileID: 4954450812213478033, guid: c83f3005c705c43abab3a63fc143b7e0, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 4954450812213478046, guid: c83f3005c705c43abab3a63fc143b7e0, type: 3}
       propertyPath: maxCharge
       value: 25
@@ -3419,7 +3423,7 @@ MonoBehaviour:
   useAcceleration: 0
   acceleration: 10
   resetSpeedAtPathEnds: 0
-  loopType: 1
+  loopType: 2
   keepSpeedAfterLoop: 0
   gravityScale: 0
 --- !u!114 &45329000
@@ -3940,7 +3944,7 @@ MonoBehaviour:
   useAcceleration: 0
   acceleration: 0.25
   resetSpeedAtPathEnds: 0
-  loopType: 1
+  loopType: 2
   keepSpeedAfterLoop: 0
   gravityScale: 0
 --- !u!114 &71255870
@@ -189698,6 +189702,7 @@ MonoBehaviour:
   deactivatedActions:
     m_PersistentCalls:
       m_Calls: []
+  state: 0
 --- !u!1 &523677166
 GameObject:
   m_ObjectHideFlags: 0
@@ -190904,6 +190909,7 @@ MonoBehaviour:
   deactivatedActions:
     m_PersistentCalls:
       m_Calls: []
+  state: 0
 --- !u!50 &578019074
 Rigidbody2D:
   serializedVersion: 5
@@ -214455,6 +214461,7 @@ MonoBehaviour:
   deactivatedActions:
     m_PersistentCalls:
       m_Calls: []
+  state: 0
 --- !u!50 &1234283943
 Rigidbody2D:
   serializedVersion: 5
@@ -216933,6 +216940,7 @@ MonoBehaviour:
   deactivatedActions:
     m_PersistentCalls:
       m_Calls: []
+  state: 0
 --- !u!50 &1269530181
 Rigidbody2D:
   serializedVersion: 5
@@ -227394,6 +227402,7 @@ MonoBehaviour:
   deactivatedActions:
     m_PersistentCalls:
       m_Calls: []
+  state: 0
 --- !u!50 &1404789397
 Rigidbody2D:
   serializedVersion: 5
@@ -227443,19 +227452,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 557518064448614325, guid: 76ffc83072034944da0378d38b26b10a, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.9792659
+      value: 0.97672385
       objectReference: {fileID: 0}
     - target: {fileID: 557518064448614325, guid: 76ffc83072034944da0378d38b26b10a, type: 3}
       propertyPath: m_LocalRotation.x
-      value: -0.00000001732372
+      value: 0.000000016571926
       objectReference: {fileID: 0}
     - target: {fileID: 557518064448614325, guid: 76ffc83072034944da0378d38b26b10a, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0.20257911
+      value: 0.2145008
       objectReference: {fileID: 0}
     - target: {fileID: 557518064448614325, guid: 76ffc83072034944da0378d38b26b10a, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0.0000000035837295
+      value: -0.0000000036394026
       objectReference: {fileID: 0}
     - target: {fileID: 2001738223615619236, guid: 76ffc83072034944da0378d38b26b10a, type: 3}
       propertyPath: m_Name
@@ -237272,6 +237281,7 @@ MonoBehaviour:
   deactivatedActions:
     m_PersistentCalls:
       m_Calls: []
+  state: 0
 --- !u!50 &1557444872
 Rigidbody2D:
   serializedVersion: 5
@@ -241104,6 +241114,7 @@ MonoBehaviour:
   deactivatedActions:
     m_PersistentCalls:
       m_Calls: []
+  state: 0
 --- !u!50 &1784649108
 Rigidbody2D:
   serializedVersion: 5
@@ -241776,6 +241787,10 @@ PrefabInstance:
     - target: {fileID: 3175746269431765781, guid: bfc8b849ac082480f895aacbbd719bcd, type: 3}
       propertyPath: m_Name
       value: VerticalPlatform
+      objectReference: {fileID: 0}
+    - target: {fileID: 3175746269431765781, guid: bfc8b849ac082480f895aacbbd719bcd, type: 3}
+      propertyPath: m_IsActive
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 3175746269431765786, guid: bfc8b849ac082480f895aacbbd719bcd, type: 3}
       propertyPath: maxCharge
@@ -243469,10 +243484,46 @@ MonoBehaviour:
         m_SelectedSource:
           rid: -2
         m_Provider2DCache:
-          rid: -2
+          rid: 8760268759790256220
     - rid: 4042070419732955246
       type: {class: ShadowShape2DProvider_SpriteRenderer, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
       data: 
+    - rid: 8760268759790256220
+      type: {class: 'Provider2DCache`1[[UnityEngine.Rendering.Universal.ShadowShape2DProvider, Unity.RenderPipelines.Universal.2D.Runtime]]', ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
+      data:
+        m_Cache:
+        - m_Key:
+            m_TypeName: ShadowShape2DProvider_Collider2D
+            m_Component: {fileID: 1795607126}
+            m_UsesComponent: 1
+          m_Value:
+            m_Provider:
+              rid: 8760268759790256221
+        - m_Key:
+            m_TypeName: ShadowShape2DProvider_Collider2D
+            m_Component: {fileID: 1795607126}
+            m_UsesComponent: 1
+          m_Value:
+            m_Provider:
+              rid: 8760268759790256221
+        - m_Key:
+            m_TypeName: ShadowShape2DProvider_SpriteRenderer
+            m_Component: {fileID: 1795607124}
+            m_UsesComponent: 1
+          m_Value:
+            m_Provider:
+              rid: 8760268759790256222
+    - rid: 8760268759790256221
+      type: {class: ShadowShape2DProvider_Collider2D, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
+      data: 
+    - rid: 8760268759790256222
+      type: {class: ShadowShape2DProvider_SpriteRenderer, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
+      data: 
+--- !u!61 &1795607126 stripped
+BoxCollider2D:
+  m_CorrespondingSourceObject: {fileID: 1356603267965378345, guid: bfc8b849ac082480f895aacbbd719bcd, type: 3}
+  m_PrefabInstance: {fileID: 1795607121}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1796329569
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -247225,6 +247276,7 @@ MonoBehaviour:
   deactivatedActions:
     m_PersistentCalls:
       m_Calls: []
+  state: 0
 --- !u!50 &1832459161
 Rigidbody2D:
   serializedVersion: 5
@@ -254143,7 +254195,7 @@ PrefabInstance:
       objectReference: {fileID: 1880471906}
     - target: {fileID: 3482813680506407713, guid: 132d3525ec7344353852cf99b7e74fc7, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -2.6608493
+      value: -2.6608498
       objectReference: {fileID: 0}
     - target: {fileID: 3482813680506407713, guid: 132d3525ec7344353852cf99b7e74fc7, type: 3}
       propertyPath: m_LocalPosition.y
@@ -254155,19 +254207,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3482813680506407718, guid: 132d3525ec7344353852cf99b7e74fc7, type: 3}
       propertyPath: orthographic size
-      value: 4.8
+      value: 9.940001
       objectReference: {fileID: 0}
     - target: {fileID: 3482813680506407718, guid: 132d3525ec7344353852cf99b7e74fc7, type: 3}
       propertyPath: m_NormalizedViewPortRect.x
-      value: -0.0625
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3482813680506407718, guid: 132d3525ec7344353852cf99b7e74fc7, type: 3}
       propertyPath: m_NormalizedViewPortRect.width
-      value: 0.375
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 3482813680506407718, guid: 132d3525ec7344353852cf99b7e74fc7, type: 3}
       propertyPath: m_NormalizedViewPortRect.height
-      value: 0.33333334
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 3823744399317139569, guid: 132d3525ec7344353852cf99b7e74fc7, type: 3}
       propertyPath: m_LocalPosition.y
@@ -256787,6 +256839,7 @@ MonoBehaviour:
   deactivatedActions:
     m_PersistentCalls:
       m_Calls: []
+  state: 0
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

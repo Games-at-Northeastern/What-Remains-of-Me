@@ -19,7 +19,8 @@ public class MovingElementPathScript : MonoBehaviour
     [SerializeField] private bool useAcceleration; // Sets the platform uses acceleration or stays at max speed
 
     // Handles Acceleration. Can toggle extra variables by clicking on useAcceleration
-    [ShowIf(nameof(useAcceleration), true)] [SerializeField]
+    [ShowIf(nameof(useAcceleration), true)]
+    [SerializeField]
     private float acceleration = 0.25f; // The platform's acceleration
 
     // If the loop type is LoopType.Pingpong, show this variable
@@ -50,8 +51,10 @@ public class MovingElementPathScript : MonoBehaviour
     private SplineContainer splinePath; // Spline path the elements will be moving on
 
     // Represents the requirements for the resetSpeedAtPathEnds variable to show in the inspector
-    private bool pingPongAccelRequirements {
-        get {
+    private bool pingPongAccelRequirements
+    {
+        get
+        {
             return loopType == LoopType.Pingpong && useAcceleration;
         }
     }
@@ -73,9 +76,12 @@ public class MovingElementPathScript : MonoBehaviour
         splineLength = splinePath.CalculateLength();
 
         // Activates or deactivates the platform depending on activeByDefault
-        if (activeByDefault) {
+        if (activeByDefault)
+        {
             Activate();
-        } else {
+        }
+        else
+        {
             Deactivate();
         }
     }
@@ -96,7 +102,8 @@ public class MovingElementPathScript : MonoBehaviour
     // Given a loop type, returns if that type should have a closed spline knot
     private static bool ShouldCloseSplineLoop(LoopType lType)
     {
-        switch (lType) {
+        switch (lType)
+        {
             case LoopType.Wrap:
                 return true;
             default:
@@ -108,10 +115,14 @@ public class MovingElementPathScript : MonoBehaviour
     private void EnsureValidSpline()
     {
         bool shouldBeClosed = ShouldCloseSplineLoop(loopType);
-        if (splinePath.Splines[0].Closed != shouldBeClosed) {
-            if (shouldBeClosed) {
+        if (splinePath.Splines[0].Closed != shouldBeClosed)
+        {
+            if (shouldBeClosed)
+            {
                 Debug.LogError("Loop Type \"" + loopType + "\" Only Works With A Closed Spline");
-            } else {
+            }
+            else
+            {
                 Debug.LogError("Loop Type \"" + loopType + "\" Doesn't Work With A Closed Spline");
             }
         }
@@ -120,20 +131,25 @@ public class MovingElementPathScript : MonoBehaviour
     // Main function that moves each element subscribed to the path
     private void MoveObjects()
     {
-        if (movingObjects.Count == 0) {
+        if (movingObjects.Count == 0)
+        {
             return;
         }
 
         // Moves each element
-        foreach (MovingElementScript movingObject in movingObjects.ToArray()) {
+        foreach (MovingElementScript movingObject in movingObjects.ToArray())
+        {
+            Debug.Log($"[MovingElementPathScript] - state: {movingObject.state}");
             movingObject.Move(this);
+
         }
     }
 
     // When this path is activated, run the activate functions of each moving object attached
     public void Activate()
     {
-        foreach (MovingElementScript movingObject in movingObjects.ToArray()) {
+        foreach (MovingElementScript movingObject in movingObjects.ToArray())
+        {
             movingObject.Activate(this);
         }
     }
@@ -141,7 +157,8 @@ public class MovingElementPathScript : MonoBehaviour
     // When this path is deactivated, run the deactivate functions of each moving object attached
     public void Deactivate()
     {
-        foreach (MovingElementScript movingObject in movingObjects.ToArray()) {
+        foreach (MovingElementScript movingObject in movingObjects.ToArray())
+        {
             movingObject.Deactivate();
         }
     }
@@ -149,7 +166,8 @@ public class MovingElementPathScript : MonoBehaviour
     // Subscribes a moving element to the movingObjects list, assuming they aren't already
     public SplineContainer addMovingObject(MovingElementScript movingElement)
     {
-        if (movingObjects.Contains(movingElement)) {
+        if (movingObjects.Contains(movingElement))
+        {
             return splinePath;
         }
 
@@ -160,7 +178,8 @@ public class MovingElementPathScript : MonoBehaviour
     // Unsubscribes a moving element to the movingObjects list
     public void RemoveMovingObject(MovingElementScript movingElement)
     {
-        if (movingObjects.Contains(movingElement)) {
+        if (movingObjects.Contains(movingElement))
+        {
             movingObjects.Remove(movingElement);
         }
     }

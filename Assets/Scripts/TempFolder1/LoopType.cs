@@ -1,10 +1,13 @@
 namespace Levels.Objects.Platform
 {
+    using UnityEngine;
+
     /// <summary>
     /// An enumeration for the different wrap types for moveing objects.
     /// <para>[Enum Value] = [Point Ordering]</para>
     /// <para>Wrap = 1 > 2 > 3 > 1 > 2 > 3</para>
     /// <para>Pingpong = 1 > 2 > 3 > 2 > 1</para>
+    /// <para>PingpongPause =  1 > 2 > 3 > pause > 2 > 1 > pause
     /// <para>OneWay = 1 > 2 > 3 STOP</para>
     /// <para>None = 1 STOP</para>
     /// </summary>
@@ -12,6 +15,7 @@ namespace Levels.Objects.Platform
     {
         Wrap,     // 1 > 2 > 3 > 1 > 2 > 3
         Pingpong, // 1 > 2 > 3 > 2 > 1
+        PingpongPause, // 1 > 2 > 3 > pause > 2 > 1 > pause
         OneWay,   // 1 > 2 > 3 STOP
         None      // 1 STOP
     }
@@ -42,6 +46,7 @@ namespace Levels.Objects.Platform
                 case LoopType.Wrap: // wraps around if out of bounds
                     return currentIndex + dir < 0 ? maxLength - 1 : (currentIndex + dir) % maxLength;
 
+                case LoopType.PingpongPause:
                 case LoopType.Pingpong: // bounces back if out of bounds
                     int next = currentIndex + dir;
 
@@ -57,7 +62,6 @@ namespace Levels.Objects.Platform
                     }
 
                     return next;
-
                 case LoopType.OneWay: // does not move after hitting opposite side
                     int nextIndex = currentIndex + dir;
 
@@ -74,5 +78,5 @@ namespace Levels.Objects.Platform
                     return currentIndex;
             }
         }
-    } 
+    }
 }
