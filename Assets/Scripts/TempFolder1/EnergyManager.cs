@@ -58,7 +58,7 @@ public class EnergyManager : IManager
         }
         else
         {
-            batteryPercentage = 100; // Defaults to full battery
+            batteryPercentage = 1; // Defaults to full battery
         }
         virusPercentage = 0; // Defaults to no virus
         maxBattery = 100; // Defaults to 100
