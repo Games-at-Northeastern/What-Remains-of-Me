@@ -248,7 +248,19 @@ public class MovingElementScript : MonoBehaviour
     private IEnumerator PauseLoop(int seconds)
     {
         state = MovingObjectState.Pause;
+
+        rb.linearVelocity = Vector2.zero;
+        lastVelocity = Vector2.zero;
+        lastPosition = transform.position;
+
+        if (player != null)
+        {
+            player.ExtraSpeed = Vector2.zero;
+        }
+
         yield return new WaitForSeconds(seconds);
+
+        lastPosition = transform.position;
         state = MovingObjectState.Moving;
     }
 
