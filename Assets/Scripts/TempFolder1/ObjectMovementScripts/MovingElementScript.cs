@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using Levels.Objects.Platform;
@@ -31,9 +32,10 @@ public enum MovingObjectType
 // Enum Class Representing the Current State of a Moving Platform
 public enum MovingObjectState
 {
-    Idle, // Platform standing still
-    Moving, // Platform moving across the path
-    Ragdoll // Platform in free fall (Once a platform rag dolls, it detaches from the path)
+    Idle,    // Platform standing still
+    Moving,  // Platform moving across the path
+    Ragdoll, // Platform in free fall (Once a platform rag dolls, it detaches from the path)
+    Pause    // Platform when a PingpongPause pauses
 }
 
 // Requires a Rigidbody2D because that it is handling the moving object's physics
@@ -46,7 +48,7 @@ public class MovingElementScript : MonoBehaviour
     [SerializeField] private MovingElementPathScript movingElementPath;
 
     [Header("Initial Position")]
-    [SerializeField] [Range(0f, 1f)] private float objectStartLocation; // Where in its path the object starts
+    [SerializeField][Range(0f, 1f)] private float objectStartLocation; // Where in its path the object starts
     [SerializeField] private bool isMovingRight = true; // The direction the object is moving across the spline
 
     // Object type, either a platform or not
@@ -56,7 +58,7 @@ public class MovingElementScript : MonoBehaviour
 
     // If MovingObjectType.Platform is the movingObjectType, show this header
     [ShowIf(nameof(movingObjectType), MovingObjectType.Platform)]
-    [Space] [SwitchableHeader] [SerializeField] private string GroundHeader = "Platform Ground Detection";
+    [Space][SwitchableHeader][SerializeField] private string GroundHeader = "Platform Ground Detection";
 
     // Y-offset for the moving platform grounded trigger (platform ground collision is for the player only)
     [ShowIf(nameof(movingObjectType), MovingObjectType.Platform)]
@@ -91,7 +93,7 @@ public class MovingElementScript : MonoBehaviour
     private PlayerController2D player; // Reference to the player if they are on the platform
     private Rigidbody2D rb; // Reference to this script's rigidbody
     private SplineContainer splinePath; // Path that the platform is moving on
-    private MovingObjectState state; // Current movement state of the platform
+    public MovingObjectState state; // Current movement state of the platform
 
     private Vector3 triggerPosition; // Position of a platform's ground trigger
     private Vector3 triggerScale; // Scale of a platform's ground trigger
@@ -103,7 +105,8 @@ public class MovingElementScript : MonoBehaviour
     {
         rb = GetComponent<Rigidbody2D>();
 
-        if (movingObjectType == MovingObjectType.Platform) {
+        if (movingObjectType == MovingObjectType.Platform)
+        {
             platformCollider = GetComponent<Collider2D>();
         }
 
@@ -116,7 +119,8 @@ public class MovingElementScript : MonoBehaviour
         currentElementLocation = objectStartLocation;
 
         // Subscribes this moving element to a path
-        if (movingElementPath != null) {
+        if (movingElementPath != null)
+        {
             splinePath = movingElementPath.addMovingObject(this);
         }
 
@@ -129,15 +133,19 @@ public class MovingElementScript : MonoBehaviour
     private void OnDrawGizmosSelected()
     {
         // Only show this graphic if the moving object is a platform
-        if (movingObjectType != MovingObjectType.Platform) {
+        if (movingObjectType != MovingObjectType.Platform)
+        {
             return;
         }
 
         // Platforms require a collider to show this grounded trigger graphic
-        if (GetComponent<Collider>() == null) {
+        if (GetComponent<Collider>() == null)
+        {
             platformCollider = GetComponent<Collider2D>();
             CalculateTriggerTransform();
-        } else {
+        }
+        else
+        {
             Debug.LogError("Platforms Require A Collider");
         }
 
@@ -148,7 +156,8 @@ public class MovingElementScript : MonoBehaviour
     // Runs only in edit mode
     private void OnValidate()
     {
-        if (movingElementPath == null) {
+        if (movingElementPath == null)
+        {
             return;
         }
 
@@ -157,7 +166,8 @@ public class MovingElementScript : MonoBehaviour
 
         // This handles the element start location during edit mode
         // This is to help the user see where the platform should start
-        if (splinePath is not null) {
+        if (splinePath is not null)
+        {
             transform.position = splinePath.EvaluatePosition(0, objectStartLocation);
         }
     }
@@ -173,16 +183,22 @@ public class MovingElementScript : MonoBehaviour
     // Handles what the element will be doing depending on the LoopType
     private void HandleObjectPath(MovingElementPathScript movingElementPath)
     {
-        switch (movingElementPath.GetLoopType()) {
+        switch (movingElementPath.GetLoopType())
+        {
             // If the element wraps, make it continuously move in a circle
             // Requires a closed spline path
             case LoopType.Wrap:
-                if (isMovingRight) {
-                    if (currentElementLocation >= 1) {
+                if (isMovingRight)
+                {
+                    if (currentElementLocation >= 1)
+                    {
                         currentElementLocation -= 1;
                     }
-                } else {
-                    if (currentElementLocation <= 0) {
+                }
+                else
+                {
+                    if (currentElementLocation <= 0)
+                    {
                         currentElementLocation += 1;
                     }
                 }
@@ -192,26 +208,32 @@ public class MovingElementScript : MonoBehaviour
             // If the element ping-pongs, it will continuously move back and forth between the path's start and end
             case LoopType.Pingpong:
                 if (currentElementLocation <= 0 && pingPongDestination == 0 ||
-                    currentElementLocation >= 1 && pingPongDestination == 1) {
+                    currentElementLocation >= 1 && pingPongDestination == 1)
+                {
 
-                    currentElementLocation = Mathf.Clamp(currentElementLocation, 0, 1);
-                    isMovingRight = !isMovingRight;
-                    pingPongDestination = isMovingRight ? 1 : 0;
-
-                    if (movingElementPath.GetUseAcceleration() && movingElementPath.ResetSpeedAtPathEnds()) {
-                        currentSpeed = 0;
-                    }
+                    HandlePingPongBehavior();
                 }
-
                 break;
+            case LoopType.PingpongPause:
+                if (currentElementLocation <= 0 && pingPongDestination == 0 ||
+                    currentElementLocation >= 1 && pingPongDestination == 1)
+                {
+                    StartCoroutine(PauseLoop(3));
+                    HandlePingPongBehavior();
+                }
+                break;
+
             // If the element is a one-way, it rag dolls once it has finished its path
             case LoopType.OneWay:
 
                 float gravityScale = movingElementPath.GetGravityScale();
                 bool keepSpeedAfterLoop = movingElementPath.GetKeepSpeedAfterLoop();
-                if (isMovingRight && currentElementLocation >= 1) {
+                if (isMovingRight && currentElementLocation >= 1)
+                {
                     RagdollPlatform(keepSpeedAfterLoop, gravityScale);
-                } else if (!isMovingRight && currentElementLocation <= 0) {
+                }
+                else if (!isMovingRight && currentElementLocation <= 0)
+                {
                     RagdollPlatform(keepSpeedAfterLoop, gravityScale);
                 }
 
@@ -223,27 +245,53 @@ public class MovingElementScript : MonoBehaviour
         }
     }
 
+    private IEnumerator PauseLoop(int seconds)
+    {
+        state = MovingObjectState.Pause;
+        yield return new WaitForSeconds(seconds);
+        state = MovingObjectState.Moving;
+    }
+
+    private void HandlePingPongBehavior()
+    {
+        currentElementLocation = Mathf.Clamp(currentElementLocation, 0, 1);
+        isMovingRight = !isMovingRight;
+        pingPongDestination = isMovingRight ? 1 : 0;
+
+        if (movingElementPath.GetUseAcceleration() && movingElementPath.ResetSpeedAtPathEnds())
+        {
+            currentSpeed = 0;
+        }
+    }
+
+
+
+
     // Adds initial speed to objects that just starting touching the platform
     // NOTE: This treats all objects as having "sticky feet", meaning they always move at the same speed as the platform
     // These calculations essentially ignore friction
     private void AddInitialSpeedToNewObjs(Vector2 initialVelocity)
     {
-        foreach (KeyValuePair<Rigidbody2D, bool> platformObject in platformObjects) {
+        foreach (KeyValuePair<Rigidbody2D, bool> platformObject in platformObjects)
+        {
             // If the platformObject boolean is true, ignore. If not, continue.
             // Go to ConnectedObjects() for info why the newly added platform objects have their boolean set to false
-            if (platformObject.Value) {
+            if (platformObject.Value)
+            {
                 continue;
             }
 
             // Assumes the platform has a positive x velocity
             // If the object's velocity > platform's velocity, keep the object's velocity the same.
-            if (initialVelocity.x >= 0 && platformObject.Key.linearVelocity.x >= initialVelocity.x) {
+            if (initialVelocity.x >= 0 && platformObject.Key.linearVelocity.x >= initialVelocity.x)
+            {
                 continue;
             }
 
             // Assumes the platform has a negative x velocity
             // If the object's velocity < platform's velocity, keep the object's velocity the same.
-            if (initialVelocity.x < 0 && platformObject.Key.linearVelocity.x <= initialVelocity.x) {
+            if (initialVelocity.x < 0 && platformObject.Key.linearVelocity.x <= initialVelocity.x)
+            {
                 continue;
             }
 
@@ -258,7 +306,8 @@ public class MovingElementScript : MonoBehaviour
     private void UpdateElementSpeed(MovingElementPathScript movingElementPath)
     {
         float maxSpeed = movingElementPath.GetMaxSpeed();
-        if (currentSpeed < maxSpeed) {
+        if (currentSpeed < maxSpeed)
+        {
             currentSpeed += movingElementPath.GetAcceleration() * Time.fixedDeltaTime;
         }
 
@@ -271,14 +320,16 @@ public class MovingElementScript : MonoBehaviour
         float distToMove = currentSpeed * Time.fixedDeltaTime / movingElementPath.GetSplineLength();
 
         // If not moving right, flip the direction
-        if (!isMovingRight) {
+        if (!isMovingRight)
+        {
             distToMove *= -1;
         }
 
         currentElementLocation = Mathf.Clamp01(currentElementLocation + distToMove);
 
         // If the element location is essentially at 1, but isn't because of floating point values, round it to 1
-        if (currentElementLocation > 0.9999999f) {
+        if (currentElementLocation > 0.9999999f)
+        {
             currentElementLocation = 1f;
         }
 
@@ -289,7 +340,8 @@ public class MovingElementScript : MonoBehaviour
     public void Move(MovingElementPathScript movingElementPath)
     {
         // If the element isn't in the moving state, don't move
-        if (state != MovingObjectState.Moving) {
+        if (state != MovingObjectState.Moving)
+        {
             return;
         }
 
@@ -299,8 +351,14 @@ public class MovingElementScript : MonoBehaviour
         // Given the element's loop type, handle its path
         HandleObjectPath(movingElementPath);
 
+        // If the element is in a Pause state, it should skip the moving and calculations
+        if (state == MovingObjectState.Pause)
+        {
+            return;
+        }
         // If the element started to ragdoll, skip the moving and calculations
-        if (state == MovingObjectState.Ragdoll) {
+        else if (state == MovingObjectState.Ragdoll)
+        {
             movingElementPath.RemoveMovingObject(this);
             return;
         }
@@ -308,6 +366,7 @@ public class MovingElementScript : MonoBehaviour
         Vector3 nextLocation = CalculateNextLocation(movingElementPath);
 
         MoveObject(nextLocation);
+
     }
 
     // Runs when the element is activated
@@ -327,8 +386,10 @@ public class MovingElementScript : MonoBehaviour
         state = MovingObjectState.Idle;
 
         // Won't do anything if not a platform because a non-platform can't carry objects
-        foreach (KeyValuePair<Rigidbody2D, bool> platformObject in platformObjects) {
-            if (platformObject.Value) {
+        foreach (KeyValuePair<Rigidbody2D, bool> platformObject in platformObjects)
+        {
+            if (platformObject.Value)
+            {
                 // Remove the last frame's velocity
                 // This is so platform objects won't still keep moving from the moving platform after it has stopped.
                 platformObject.Key.linearVelocity -= lastVelocity;
@@ -355,12 +416,15 @@ public class MovingElementScript : MonoBehaviour
         rb.gravityScale = gravity;
 
         // Runs if you want the platform to keep the speed it was currently at when finishing its path
-        if (keepSpeedAfterLoop) {
+        if (keepSpeedAfterLoop)
+        {
             // Gets the ending velocity based on the direction of the last velocity
             Vector2 endingVelocity = lastVelocity.normalized * currentSpeed;
 
-            foreach (KeyValuePair<Rigidbody2D, bool> platformObject in platformObjects) {
-                if (platformObject.Value) {
+            foreach (KeyValuePair<Rigidbody2D, bool> platformObject in platformObjects)
+            {
+                if (platformObject.Value)
+                {
                     // Removes last frames velocity so we can apply the ending velocity
                     platformObject.Key.linearVelocity -= lastVelocity;
                 }
@@ -371,7 +435,9 @@ public class MovingElementScript : MonoBehaviour
 
             rb.linearVelocity -= lastVelocity;
             rb.linearVelocity += endingVelocity;
-        } else {
+        }
+        else
+        {
             // If you don't want it to keep its current speed, set its linear velocity to 0
             // However, let the objects on the platform keep moving
             rb.linearVelocity = new Vector2(0f, 0f);
@@ -390,7 +456,8 @@ public class MovingElementScript : MonoBehaviour
         lastPosition = nextLocation;
 
         // If the object is a platform, move the objects on the platform
-        if (movingObjectType == MovingObjectType.Platform) {
+        if (movingObjectType == MovingObjectType.Platform)
+        {
             MovePlatformObjects(velocity, lastVelocity);
             HandlePlayerOnPlatform(velocity);
         }
@@ -408,7 +475,8 @@ public class MovingElementScript : MonoBehaviour
         GetPlatformConnectedObjects();
         AddInitialSpeedToNewObjs(lastVel);
 
-        foreach (Rigidbody2D platformObject in platformObjects.Keys.ToArray()) {
+        foreach (Rigidbody2D platformObject in platformObjects.Keys.ToArray())
+        {
             platformObject.linearVelocity += velocity - lastVel;
         }
     }
@@ -425,10 +493,12 @@ public class MovingElementScript : MonoBehaviour
         Collider2D[] collidingObjects = Physics2D.OverlapBoxAll(triggerPosition, triggerScale, 0, ~0);
 
         bool playerOnPlatform = false;
-        foreach (Collider2D collidingObject in collidingObjects) {
+        foreach (Collider2D collidingObject in collidingObjects)
+        {
             // Find any object that has the playerController component
             PlayerController2D playerController = collidingObject.GetComponent<PlayerController2D>();
-            if (playerController is not null) {
+            if (playerController is not null)
+            {
                 // If the player is on the platform, edit its OnMovingPlatform status
                 player = playerController;
                 player.OnMovingPlatform = true;
@@ -437,13 +507,15 @@ public class MovingElementScript : MonoBehaviour
         }
 
         // Remove the platform force on the player if they leave the grounded trigger
-        if (!playerOnPlatform && player != null) {
+        if (!playerOnPlatform && player != null)
+        {
             player.OnMovingPlatform = false;
             player = null;
         }
 
         // Add force each frame if the player is grounded on the platform
-        if (player is not null) {
+        if (player is not null)
+        {
             player.ExtraSpeed = currentVelocity;
         }
     }
@@ -455,7 +527,8 @@ public class MovingElementScript : MonoBehaviour
         rb.GetContacts(contactPoints);
 
         // Sets the boolean values of all platform objects currently touching the platform
-        foreach (Rigidbody2D platformObject in platformObjects.Keys.ToArray()) {
+        foreach (Rigidbody2D platformObject in platformObjects.Keys.ToArray())
+        {
             platformObjects[platformObject] = false;
         }
 
@@ -463,25 +536,32 @@ public class MovingElementScript : MonoBehaviour
         List<Rigidbody2D> rigidbodiesToAdd = new List<Rigidbody2D>();
 
         // Goes through all contact points to get the objects touching the platform
-        foreach (ContactPoint2D contactPoint in contactPoints) {
+        foreach (ContactPoint2D contactPoint in contactPoints)
+        {
             // If the object doesn't have a rigidbody, continue
             Rigidbody2D contactRB = contactPoint.rigidbody;
-            if (!contactRB) {
+            if (!contactRB)
+            {
                 continue;
             }
 
             // If the object was touching the platform last frame, set its boolean value to true
-            if (platformObjects.ContainsKey(contactRB)) {
+            if (platformObjects.ContainsKey(contactRB))
+            {
                 platformObjects[contactRB] = true;
-            } else {
+            }
+            else
+            {
                 // If the object wasn't touching the platform last frame, add it to the rigidbodiesToAdd list
                 rigidbodiesToAdd.Add(contactRB);
             }
         }
 
         // For all objects that are no longer touching the platform (their boolean value is false), remove them
-        foreach (Rigidbody2D platformObject in platformObjects.Keys.ToArray()) {
-            if (!platformObjects[platformObject]) {
+        foreach (Rigidbody2D platformObject in platformObjects.Keys.ToArray())
+        {
+            if (!platformObjects[platformObject])
+            {
                 platformObject.linearVelocity -= lastVelocity;
                 platformObjects.Remove(platformObject);
             }
@@ -489,7 +569,8 @@ public class MovingElementScript : MonoBehaviour
 
         // Add the new rigidbodies to the platformObject's dictionary and set their boolean values to false.
         // They are set to false because of the later section where you apply initial velocity to recent platform objs.
-        foreach (Rigidbody2D rigidbody in rigidbodiesToAdd) {
+        foreach (Rigidbody2D rigidbody in rigidbodiesToAdd)
+        {
             platformObjects[rigidbody] = false;
         }
     }
@@ -503,7 +584,8 @@ public class MovingElementScript : MonoBehaviour
     // Moves this element onto another path, starting from the closest location on that path
     public void SetPath(MovingElementPathScript newPath, bool movingRight)
     {
-        if (movingElementPath != null) {
+        if (movingElementPath != null)
+        {
             movingElementPath.RemoveMovingObject(this);
         }
 
