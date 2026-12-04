@@ -583360,7 +583360,7 @@ AudioSource:
   m_Resource: {fileID: 8300000, guid: 1c6d19f0beecfde4aa2c9340b16e0952, type: 3}
   m_PlayOnAwake: 1
   m_Volume: 0.735
-  m_Pitch: 1.6
+  m_Pitch: 1.25
   Loop: 1
   Mute: 0
   Spatialize: 0
@@ -665872,19 +665872,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 557518064448614325, guid: 76ffc83072034944da0378d38b26b10a, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.96607345
+      value: 0.9767621
       objectReference: {fileID: 0}
     - target: {fileID: 557518064448614325, guid: 76ffc83072034944da0378d38b26b10a, type: 3}
       propertyPath: m_LocalRotation.x
-      value: -2.839415e-15
+      value: 0.00000003254572
       objectReference: {fileID: 0}
     - target: {fileID: 557518064448614325, guid: 76ffc83072034944da0378d38b26b10a, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0.25826758
+      value: 0.2143266
       objectReference: {fileID: 0}
     - target: {fileID: 557518064448614325, guid: 76ffc83072034944da0378d38b26b10a, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 1.3100169e-16
+      value: -0.000000007141364
       objectReference: {fileID: 0}
     - target: {fileID: 2001738223615619236, guid: 76ffc83072034944da0378d38b26b10a, type: 3}
       propertyPath: m_Name
@@ -705000,6 +705000,10 @@ PrefabInstance:
       propertyPath: m_Sprite
       value: 
       objectReference: {fileID: 21300000, guid: 1118894ebdd7efa429e8cc27e5af60cd, type: 3}
+    - target: {fileID: 7760890935431057991, guid: 13eb2c8aead04b447b3270513d04cbde, type: 3}
+      propertyPath: m_SortingOrder
+      value: 8
+      objectReference: {fileID: 0}
     - target: {fileID: 9152856458189638841, guid: 13eb2c8aead04b447b3270513d04cbde, type: 3}
       propertyPath: m_Enabled
       value: 0
@@ -711594,6 +711598,27 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 8688e363561d12f4fbc3a53482cc542b, type: 3}
+--- !u!1 &1963145498 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4415388782843644746, guid: e9f7b24766c6b7f4eba1eec187409f2d, type: 3}
+  m_PrefabInstance: {fileID: 8511270196516734103}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1963145501
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1963145498}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d647d7e48d35c414db34c73a30645d95, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TrueParallax
+  parallaxEffectX: 0.075
+  enableVerticleParallax: 0
+  parallaxEffectY: 0.075
+  tileY: 0
 --- !u!1001 &1963622197
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -730425,15 +730450,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3482813680506407718, guid: 132d3525ec7344353852cf99b7e74fc7, type: 3}
       propertyPath: orthographic size
-      value: 4.3199997
+      value: 5.4
       objectReference: {fileID: 0}
     - target: {fileID: 3482813680506407718, guid: 132d3525ec7344353852cf99b7e74fc7, type: 3}
       propertyPath: m_NormalizedViewPortRect.x
-      value: 0.001039501
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3482813680506407718, guid: 132d3525ec7344353852cf99b7e74fc7, type: 3}
       propertyPath: m_NormalizedViewPortRect.width
-      value: 0.997921
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 3482813680506407718, guid: 132d3525ec7344353852cf99b7e74fc7, type: 3}
       propertyPath: m_NormalizedViewPortRect.height
@@ -732365,7 +732390,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 4415388782843644746, guid: e9f7b24766c6b7f4eba1eec187409f2d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1963145501}
   m_SourcePrefab: {fileID: 100100000, guid: e9f7b24766c6b7f4eba1eec187409f2d, type: 3}
 --- !u!251 &8582375258616823132
 PlatformEffector2D:
