@@ -3,13 +3,11 @@ INCLUDE globas.ink
 
 === main ===
 
-Atlas, some of the doors you encounter aren't actually in need of energy. #layout:left #portrait:Handler #speaker:The Handler
+Atlas, that door isn't supposed to move like that. The virus is interfering with its controls. #layout:left #portrait:Handler #speaker:The Handler
 
-They're equipped with sensors to detect how much energy you have before you enter. 
+Don't try to squeeze through. Connect to the outlet and drain the virus energy from the door first.
 
-They were designed to keep maintenance bots well-charged - and to keep infected bots out.
-
-Remember that you can drain energy from outlets and swing from them. Be sure to keep an eye on your energy level. We wouldn’t want you to get locked out of anywhere, now would we?
+Once all the virus energy is gone, the door should open normally.
 
 
 -> END
