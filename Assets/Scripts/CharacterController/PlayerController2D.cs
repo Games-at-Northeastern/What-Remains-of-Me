@@ -476,6 +476,7 @@ namespace PlayerController
             if (TouchingCeiling())
             {
                 InternalVelocity = new Vector2(InternalVelocity.x, 0);
+                ExtraSpeed = new Vector2(ExtraSpeed.x, 0);
                 CancelJump();
             }
             if (!inputs.IsJumpHeld() && !jumpCanceled || !jumpCanceled
