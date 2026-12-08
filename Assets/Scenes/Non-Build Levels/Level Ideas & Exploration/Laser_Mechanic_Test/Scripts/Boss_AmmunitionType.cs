@@ -5,9 +5,10 @@ using UnityEngine;
 ///     Ammunition module: decides what happens when a laser hits the player.
 ///     There are 3 ammunition types:
 ///     1. Death: kills the player (same as the death lasers).
-///     2. Virus: infects the player's energy. Contaminate turns clean energy into virus energy,
-///        Fill adds new virus energy. With "No Energy Is Death" on, a player with no energy dies instead.
+///     2. Virus: if the player has clean energy, the hit contaminates it (clean energy turns into virus energy).
+///        If the player has no clean energy, the hit fills the player with new virus energy instead.
 ///     3. Clean: green energy laser. Adds clean energy to the player.
+///     Virus amounts are percentages of the player's max battery, so 20 means 20% of a full battery.
 ///     It also decides how the shots look (beam material and colors) and sound.
 ///     Use together with Boss_LaserType and Boss_SentryType.
 ///     If this component is turned off, the shots do nothing (useful for testing movement only).
@@ -15,89 +16,98 @@ using UnityEngine;
 public class Boss_AmmunitionType : MonoBehaviour
 {
     [SerializeField]
-    [Tooltip("Death: kills the player.\nVirus: infects the player's energy.\nClean: adds clean energy to the player.")]
+    [Tooltip(
+        "Death: kills the player.\nVirus: contaminates clean energy, or fills virus energy when there is no clean energy.\nClean: adds clean energy to the player.")]
     private AmmunitionType ammunitionType;
 
     [Header("Death")]
     [SerializeField]
     [Tooltip("Kills and respawns the player. If empty, uses the Death Teleport inside the turret.")]
     private SpikeTeleport deathTeleporter;
-    [SerializeField]
-    [Range(1.5f, 10f)]
-    [Tooltip("The amount of time before the laser could hit the player again!")]
+
+    [SerializeField] [Range(1.5f, 10f)] [Tooltip("The amount of time before the laser could hit the player again!")]
     private float lockoutTime = 1.5f;
 
-    [Header("Virus")]
+    [Header("Virus: Contaminate (player has clean energy)")]
     [SerializeField]
-    [Tooltip("Contaminate: turns the player's clean energy into virus energy (needs energy to work).\nFill: adds new virus energy to the player.")]
-    private VirusMode virusMode;
-    [SerializeField]
-    [Tooltip("If true, a virus hit kills the player when they have no energy (energy protects Atlas from the virus).")]
-    private bool noEnergyIsDeath;
-    [SerializeField]
-    [Tooltip("Virus added by one bullet or one sniper shot.")]
-    private float virusPerHit = 10f;
-    [SerializeField]
-    [Tooltip("Virus added per second while the player is inside a beam.")]
-    private float virusPerSecond = 20f;
+    [Tooltip("If true, one hit turns ALL of the player's clean energy into virus energy right away.")]
+    private bool contaminateAllOnHit;
 
-    [Header("Clean")]
     [SerializeField]
-    [Tooltip("Clean energy added by one bullet or one sniper shot.")]
+    [Range(0f, 100f)]
+    [Tooltip("Percent of the max battery that turns from clean energy into virus energy, per bullet or sniper shot.")]
+    private float contaminatePercentPerHit = 20f;
+
+    [SerializeField]
+    [Range(0f, 100f)]
+    [Tooltip("Percent of the max battery that turns from clean energy into virus energy, per second inside a beam.")]
+    private float contaminatePercentPerSecond = 30f;
+
+    [Header("Virus: Fill (player has no clean energy)")]
+    [SerializeField]
+    [Range(0f, 100f)]
+    [Tooltip("Percent of the max battery added as new virus energy, per bullet or sniper shot.")]
+    private float virusFillPercentPerHit = 10f;
+
+    [SerializeField]
+    [Range(0f, 100f)]
+    [Tooltip("Percent of the max battery added as new virus energy, per second inside a beam.")]
+    private float virusFillPercentPerSecond = 15f;
+
+    [Header("Clean")] [SerializeField] [Tooltip("Clean energy added by one bullet or one sniper shot.")]
     private float cleanPerHit = 10f;
-    [SerializeField]
-    [Tooltip("Clean energy added per second while the player is inside a beam.")]
+
+    [SerializeField] [Tooltip("Clean energy added per second while the player is inside a beam.")]
     private float cleanPerSecond = 20f;
 
     [Header("Death Look")]
     [SerializeField]
     [Tooltip("Material for beams, aim lines and bullets (use the death laser material).")]
     private Material deathLineMaterial;
-    [SerializeField]
-    [Tooltip("Color of beams and aim lines.")]
+
+    [SerializeField] [Tooltip("Color of beams and aim lines.")]
     private Color deathLineColor = Color.white;
-    [SerializeField]
-    [Tooltip("Color of laser bullets.")]
+
+    [SerializeField] [Tooltip("Color of laser bullets.")]
     private Color deathBulletColor = new Color(1f, 0.15f, 0.15f, 1f);
 
     [Header("Virus Look")]
     [SerializeField]
     [Tooltip("Material for beams, aim lines and bullets (use the virus beam material).")]
     private Material virusLineMaterial;
-    [SerializeField]
-    [Tooltip("Color of beams and aim lines.")]
+
+    [SerializeField] [Tooltip("Color of beams and aim lines.")]
     private Color virusLineColor = Color.white;
-    [SerializeField]
-    [Tooltip("Color of laser bullets.")]
+
+    [SerializeField] [Tooltip("Color of laser bullets.")]
     private Color virusBulletColor = new Color(0.85f, 0.45f, 1f, 1f);
 
     [Header("Clean Look")]
     [SerializeField]
     [Tooltip("Material for beams, aim lines and bullets (use the powered trail material).")]
     private Material cleanLineMaterial;
-    [SerializeField]
-    [Tooltip("Color of beams and aim lines.")]
+
+    [SerializeField] [Tooltip("Color of beams and aim lines.")]
     private Color cleanLineColor = new Color(0.55f, 1f, 0.45f, 1f);
-    [SerializeField]
-    [Tooltip("Color of laser bullets.")]
+
+    [SerializeField] [Tooltip("Color of laser bullets.")]
     private Color cleanBulletColor = new Color(0.45f, 1f, 0.35f, 1f);
 
-    [Header("Sound")]
-    [SerializeField]
-    [Tooltip("Plays when a laser kills the player.")]
+    [Header("Sound")] [SerializeField] [Tooltip("Plays when a laser kills the player.")]
     private AudioClip deathClip;
-    [SerializeField]
-    [Tooltip("Plays when a Virus laser hits the player.")]
+
+    [SerializeField] [Tooltip("Plays when a Virus laser hits the player.")]
     private AudioClip virusHitClip;
-    [SerializeField]
-    [Tooltip("Plays when a Clean laser hits the player.")]
+
+    [SerializeField] [Tooltip("Plays when a Clean laser hits the player.")]
     private AudioClip cleanHitClip;
-    [SerializeField]
-    [Tooltip("While the player stays in a beam, the hit sound repeats this often (seconds).")]
+
+    [SerializeField] [Tooltip("While the player stays in a beam, the hit sound repeats this often (seconds).")]
     private float hitSoundInterval = 0.5f;
-    [SerializeField]
-    [Range(0f, 1f)]
-    private float volume = 0.8f;
+
+    [SerializeField] [Range(0f, 1f)] private float volume = 0.8f;
+
+    private const float EmptyEnergy = 0.01f; // Less than this counts as no energy
 
     private bool lockout; // Death timeout for the player
     private float nextHitSoundTime;
@@ -137,7 +147,7 @@ public class Boss_AmmunitionType : MonoBehaviour
                 KillPlayer(player);
                 break;
             case AmmunitionType.Virus:
-                InfectPlayer(player, virusPerHit);
+                InfectPlayer(contaminatePercentPerHit, virusFillPercentPerHit);
                 break;
             case AmmunitionType.Clean:
                 ChargePlayer(cleanPerHit);
@@ -163,7 +173,7 @@ public class Boss_AmmunitionType : MonoBehaviour
                 KillPlayer(player);
                 break;
             case AmmunitionType.Virus:
-                InfectPlayer(player, virusPerSecond * deltaTime);
+                InfectPlayer(contaminatePercentPerSecond * deltaTime, virusFillPercentPerSecond * deltaTime);
                 break;
             case AmmunitionType.Clean:
                 ChargePlayer(cleanPerSecond * deltaTime);
@@ -191,13 +201,14 @@ public class Boss_AmmunitionType : MonoBehaviour
     }
 
     /// <summary>
-    ///     Infects the player's energy. Battery is the player's total energy, and Virus is the infected part of it.
-    ///     Contaminate: turns clean energy into virus, so with no energy nothing happens.
-    ///     Fill: adds new virus energy. When the battery is full, the rest contaminates clean energy.
+    ///     Virus hit. Battery is the player's total energy, and Virus is the infected part of it,
+    ///     so clean energy is Battery - Virus.
+    ///     If the player has clean energy, part of it (or all of it) turns into virus energy. Total energy stays the same.
+    ///     If the player has no clean energy, new virus energy is added. Total energy goes up.
     /// </summary>
-    /// <param name="player"> The player that was hit </param>
-    /// <param name="amount"> How much virus to add </param>
-    private void InfectPlayer(Transform player, float amount)
+    /// <param name="contaminatePercent"> Percent of the max battery to contaminate </param>
+    /// <param name="fillPercent"> Percent of the max battery to fill with virus </param>
+    private void InfectPlayer(float contaminatePercent, float fillPercent)
     {
         EnergyManager energyManager = PlayerRef.PlayerManager.EnergyManager;
         if (energyManager == null)
@@ -205,26 +216,26 @@ public class Boss_AmmunitionType : MonoBehaviour
             return;
         }
 
-        // Energy is what protects Atlas from the virus
-        if (noEnergyIsDeath && energyManager.Battery <= 0.01f)
-        {
-            KillPlayer(player);
-            return;
-        }
+        float cleanEnergy = energyManager.Battery - energyManager.Virus;
 
-        if (virusMode == VirusMode.Fill)
+        if (cleanEnergy > EmptyEnergy)
         {
-            float room = Mathf.Max(0f, energyManager.MaxBattery - energyManager.Battery);
-            float added = Mathf.Min(amount, room);
-            energyManager.Battery += added;
-            energyManager.Virus = Mathf.Min(energyManager.Virus + added, energyManager.MaxVirus);
-            amount -= added; // Whatever did not fit contaminates clean energy below
+            // Contaminate: clean energy turns into virus energy
+            float amount = contaminateAllOnHit ? cleanEnergy : energyManager.MaxBattery * contaminatePercent / 100f;
+            amount = Mathf.Min(amount, cleanEnergy);
+            energyManager.Virus = Mathf.Min(energyManager.Virus + amount, energyManager.MaxVirus);
         }
-
-        if (amount > 0f && energyManager.Battery > 0.01f)
+        else
         {
-            float limit = Mathf.Min(energyManager.Battery, energyManager.MaxVirus);
-            energyManager.Virus = Mathf.Min(energyManager.Virus + amount, limit);
+            // Fill: no clean energy left, so new virus energy is added
+            float amount = energyManager.MaxBattery * fillPercent / 100f;
+            amount = Mathf.Min(amount, energyManager.MaxBattery - energyManager.Battery); // Room in the battery
+            amount = Mathf.Min(amount, energyManager.MaxVirus - energyManager.Virus); // Room for virus
+            if (amount > 0f)
+            {
+                energyManager.Battery += amount;
+                energyManager.Virus += amount;
+            }
         }
 
         PlayHitClip(virusHitClip);
@@ -277,10 +288,5 @@ public class Boss_AmmunitionType : MonoBehaviour
     {
         Death, Virus, Clean
     }
-
-    [Serializable]
-    private enum VirusMode
-    {
-        Contaminate, Fill
-    }
 }
+
