@@ -179,7 +179,9 @@ public class VoxOutlet : AControllable
         yield return new WaitForSeconds(disableScreenTime);
 
         // Make screen true
-        voxDefeatedScreen.SetActive(true);
+        if (voxDefeatedScreen != null) {
+            voxDefeatedScreen.SetActive(true);
+        }
 
         // Disable lights and wires from Vox
         foreach (GameObject g in voxDefeatedDisable) {
