@@ -26,9 +26,10 @@ namespace PlayerController
                 velocityY = Mathf.Sqrt(2f * risingGravity * stats.jumpHeight);
             }
 
-            if (velocityY > 0 && Player.TouchingCeiling())
+            if ((velocityY > 0 || Player.ExtraSpeed.y > 0) && Player.TouchingCeiling())
             {
-                velocityY = 0;
+                velocityY = Mathf.Min(velocityY, 0);
+                Player.ExtraSpeed = new Vector2(Player.ExtraSpeed.x, 0);
             }
 
             bool useRisingGravity = velocityY > 0 && (!context.IsJumping || context.JumpHeld);
