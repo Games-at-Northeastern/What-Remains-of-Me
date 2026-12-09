@@ -18,7 +18,7 @@ namespace PlayerController
     {
         [Header("Testing")]
         [SerializeField, Tooltip("Turn off to run the original PlayerController2D movement instead. Can be toggled in play mode with P or R3")]
-        private bool useNewPhysics = true;
+        private bool useNewPhysics = false;
 
         private InputAction togglePhysicsAction;
         private Action originalFixedUpdate;
