@@ -261,7 +261,7 @@ namespace PlayerController
         ///     EX: If a moving platform has a high enough acceleration and this is not done, there may be a large enough gap in
         ///     speed where the player is forced into the air.
         /// </summary>
-        public void CombineCurrentVelocities()
+        public virtual void CombineCurrentVelocities()
         {
             rb.linearVelocity = new Vector2(internalVelocity.x, internalVelocity.y + ExtraSpeed.y);
             //foreach (GameObject key in externalVelocity.Keys)
